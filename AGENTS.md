@@ -2,7 +2,7 @@
 
 A private photo archive for the family NAS (Asustor AS5304T: Celeron J4105, 4–8 GB RAM). Next.js in one Docker container. Keep it small, simple and low-maintenance.
 
-- The photo library is read-only to the app except for web uploads into `Uploads/`. Never delete or rewrite library files. No delete feature.
+- The photo library is read-only to the app except for web uploads, which go into the `<year>/<month>/` folders. Never delete or rewrite library files. No delete feature.
 - The index (`data/index.db`) and thumbnails are a cache: anything in them must be rebuildable from the library.
 - Use pnpm. Run locally with `pnpm dev`; test files go in the git-ignored `library/` folder.
 - The NAS is slow: no full-file hashing, keep background work at low priority, and check new heavy work with tens of thousands of files in mind.

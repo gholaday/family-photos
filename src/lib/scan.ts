@@ -33,10 +33,13 @@ export function startScan() {
     });
 }
 
-/** Person a file belongs to: its top folder in the library. */
+/**
+ * The library is <year>/<month>/. Any other top folder (say, "Scans") becomes
+ * a group in the filter; files in year folders belong to none ("").
+ */
 export function personOf(rel: string) {
   const parts = rel.split("/");
-  return parts.length > 1 ? parts[0] : "Unsorted";
+  return parts.length > 1 && !/^\d{4}$/.test(parts[0]) ? parts[0] : "";
 }
 
 /** Reads what the index needs about one file. `rel` uses forward slashes. */

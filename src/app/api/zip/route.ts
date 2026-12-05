@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const used = new Set<string>();
   for (const m of files) {
     const ext = path.posix.extname(m.path);
-    const base = `${m.person}/${path.posix.basename(m.path, ext)}`;
+    const base = `${m.person ? `${m.person}/` : ""}${path.posix.basename(m.path, ext)}`;
     let name = `${base}${ext}`;
     for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} (${n})${ext}`;
     used.add(name.toLowerCase());

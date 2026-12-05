@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Icon } from "./Icon";
 import { type Item, thumbUrl } from "./item";
 
@@ -92,9 +93,9 @@ export function Viewer({
   return (
     <div className="viewer" role="dialog" aria-modal>
       <div className="viewer-bar">
-        <button className="icon-btn" onClick={close} aria-label="Close" title="Close">
+        <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={close} aria-label="Close" title="Close">
           <Icon name="close" />
-        </button>
+        </Button>
         <div className="viewer-title">
           <span>{when}</span>
           <small>
@@ -109,16 +110,20 @@ export function Viewer({
           </small>
         </div>
         {liveId > 0 && (
-          <button
-            className={`icon-btn${playLive ? " on" : ""}`}
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`size-10 rounded-full${playLive ? " text-primary hover:text-primary" : ""}`}
             onClick={() => setPlayLive((p) => !p)}
             aria-label="Play Live Photo"
             title="Play Live Photo"
           >
             <Icon name="live" />
-          </button>
+          </Button>
         )}
-        <a className="icon-btn" href={`/api/file/${id}?download`} aria-label="Download" title="Download original">
+        <a
+          className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10 rounded-full" })}
+          href={`/api/file/${id}?download`} aria-label="Download" title="Download original">
           <Icon name="download" />
         </a>
       </div>
@@ -145,14 +150,14 @@ export function Viewer({
       </div>
 
       {hasPrev && (
-        <button className="nav prev" onClick={() => onIndex(index - 1)} aria-label="Previous">
+        <Button variant="secondary" size="icon" className="nav prev size-12 rounded-full bg-black/40 text-white hover:bg-black/60" onClick={() => onIndex(index - 1)} aria-label="Previous">
           <Icon name="left" size={28} />
-        </button>
+        </Button>
       )}
       {hasNext && (
-        <button className="nav next" onClick={() => onIndex(index + 1)} aria-label="Next">
+        <Button variant="secondary" size="icon" className="nav next size-12 rounded-full bg-black/40 text-white hover:bg-black/60" onClick={() => onIndex(index + 1)} aria-label="Next">
           <Icon name="right" size={28} />
-        </button>
+        </Button>
       )}
     </div>
   );

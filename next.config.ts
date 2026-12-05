@@ -7,6 +7,11 @@ const config: NextConfig = {
   serverExternalPackages: ["exifr"],
   // The local test library and index are never part of the app.
   outputFileTracingExcludes: { "*": ["library/**", "data/**"] },
+  turbopack: {
+    rules: {
+      "*.css": { loaders: ["@tailwindcss/turbopack"] },
+    },
+  },
 };
 
 export default config;

@@ -13,7 +13,7 @@ import { personOf } from "@/lib/scan";
 
 /**
  * One file per request, streamed straight to disk: PUT /api/upload?name=IMG_1.HEIC&modified=<ms>.
- * Files go to Uploads/<year>/<month>/ by the date they were taken.
+ * Files go to <year>/<month>/ by the date they were taken, next to the iCloud imports.
  */
 export async function PUT(req: NextRequest) {
   if (!isValidSession(req.cookies.get(COOKIE)?.value)) {
@@ -29,6 +29,7 @@ export async function PUT(req: NextRequest) {
 
   const uploads = path.join(/*turbopackIgnore: true*/ PHOTOS_DIR, UPLOAD_FOLDER);
   // Kept inside the library so the final move is a rename on the same disk.
+  // A dot folder, so the scan skips half-written files.
   const incoming = path.join(/*turbopackIgnore: true*/ uploads, ".incoming");
   await fs.promises.mkdir(incoming, { recursive: true });
   const tmp = path.join(/*turbopackIgnore: true*/ incoming, `${randomUUID()}${path.extname(name)}`);

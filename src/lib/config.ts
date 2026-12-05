@@ -1,13 +1,13 @@
 import path from "node:path";
 
-/** The photo library: one folder per person, files anywhere below. */
+/** The photo library: <year>/<month>/ folders. */
 export const PHOTOS_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.PHOTOS_DIR ?? "library");
 
 /** The index database and thumbnail cache. Safe to delete: it is rebuilt. */
 export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR ?? "data");
 
-/** Folder inside the library that web uploads go into. */
-export const UPLOAD_FOLDER = process.env.UPLOAD_FOLDER ?? "Uploads";
+/** Folder inside the library that web uploads go into; by default the year folders themselves. */
+export const UPLOAD_FOLDER = process.env.UPLOAD_FOLDER ?? "";
 
 /** Thumbnails made at once. Two suits a four-core NAS. */
 export const THUMB_CONCURRENCY = Number(process.env.THUMB_CONCURRENCY ?? 2);

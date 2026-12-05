@@ -1,37 +1,79 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * One dark theme. shadcn components read these tokens; the layout styles
+ * below use them too.
+ */
 :root {
-  --bg: #0e0e10;
-  --surface: #1a1a1e;
-  --surface-2: #26262b;
-  --text: #ececef;
-  --muted: #9a9aa3;
-  --accent: #7fb2ff;
-  --danger: #ff8a80;
-  --radius: 10px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 0.625rem;
+  --background: #0e0e10;
+  --foreground: #ececef;
+  --card: #1a1a1e;
+  --card-foreground: #ececef;
+  --popover: #1a1a1e;
+  --popover-foreground: #ececef;
+  --primary: #7fb2ff;
+  --primary-foreground: #0b1626;
+  --secondary: #26262b;
+  --secondary-foreground: #ececef;
+  --muted: #26262b;
+  --muted-foreground: #9a9aa3;
+  --accent: #26262b;
+  --accent-foreground: #ececef;
+  --destructive: #ff8a80;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #7fb2ff;
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+@theme inline {
+  --font-sans: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-html,
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button,
-select,
-input {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* Login */
@@ -57,70 +99,11 @@ button {
   font-weight: 600;
 }
 
-.login input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--surface-2);
-  background: var(--surface);
-  outline: none;
-}
-
-.login input:focus {
-  border-color: var(--accent);
-}
-
-.login button {
-  width: 100%;
-}
-
 .error {
-  color: var(--danger);
+  color: var(--destructive);
   min-height: 1.4em;
   margin: 0;
   font-size: 14px;
-}
-
-/* Buttons */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: #0b1626;
-  font-weight: 600;
-}
-
-.btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  text-decoration: none;
-  flex: none;
-}
-
-.icon-btn:hover {
-  background: var(--surface-2);
-}
-
-.icon-btn.on {
-  color: var(--accent);
 }
 
 .spinning svg {
@@ -170,21 +153,6 @@ button {
   gap: 6px;
 }
 
-.filters select {
-  height: 34px;
-  max-width: 160px;
-  padding: 0 32px 0 12px;
-  border: 0;
-  border-radius: 8px;
-  /* Own chevron, so the spacing is the same in every browser (iOS Safari included). */
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--surface-2)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ececef' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 12px center;
-  text-overflow: ellipsis;
-}
-
 .filters:empty {
   display: none;
 }
@@ -192,7 +160,7 @@ button {
 .status {
   margin: 0;
   padding: 0 16px 8px;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 13px;
 }
 
@@ -225,7 +193,7 @@ button {
     order: 3;
     width: 100%;
   }
-  .filters select {
+  .filters > * {
     flex: 1;
     max-width: none;
   }
@@ -249,7 +217,7 @@ button {
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: var(--surface);
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -287,9 +255,9 @@ button {
 }
 
 .selected .check {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 3px #0b1626;
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--primary-foreground);
 }
 
 .sentinel {
@@ -302,7 +270,7 @@ button {
   align-items: center;
   gap: 12px;
   padding: 80px 24px;
-  color: var(--muted);
+  color: var(--muted-foreground);
 }
 
 /* Viewer */
@@ -339,7 +307,7 @@ button {
 }
 
 .viewer-title small {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 12px;
   white-space: nowrap;
   overflow-x: auto;
@@ -379,15 +347,6 @@ button {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.4);
-  color: #fff;
 }
 
 .nav.prev {
@@ -418,7 +377,7 @@ button {
   gap: 8px;
   padding: 10px 8px 10px 16px;
   border-radius: 14px;
-  background: var(--surface-2);
+  background: var(--secondary);
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
   animation: drop-in 0.2s ease-out;
 }
@@ -444,23 +403,10 @@ button {
 }
 
 .progress small {
-  color: var(--muted);
+  color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.meter {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.meter div {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.2s;
 }
 
 .drop {
@@ -469,7 +415,7 @@ button {
   z-index: 40;
   display: grid;
   place-items: center;
-  border: 2px dashed var(--accent);
+  border: 2px dashed var(--primary);
   border-radius: 20px;
   background: rgb(14 14 16 / 0.85);
   font-size: 20px;

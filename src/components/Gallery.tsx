@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Icon } from "./Icon";
 import { type Item, thumbUrl } from "./item";
 import { useUploads } from "./useUploads";
@@ -199,12 +202,12 @@ export default function Gallery() {
           <>
             <h1>{selected.size ? `${selected.size} selected` : "Select photos"}</h1>
             <div className="actions">
-              <button className="btn" disabled={!selected.size} onClick={downloadSelected}>
+              <Button size="lg" className="h-10 px-4" disabled={!selected.size} onClick={downloadSelected}>
                 <Icon name="download" size={18} /> Download
-              </button>
-              <button className="icon-btn" onClick={stopSelecting} aria-label="Cancel" title="Cancel">
+              </Button>
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={stopSelecting} aria-label="Cancel" title="Cancel">
                 <Icon name="close" />
-              </button>
+              </Button>
             </div>
           </>
         ) : (
@@ -212,49 +215,46 @@ export default function Gallery() {
             <h1>Photos</h1>
             <div className="filters">
               {data && data.people.length > 1 && (
-                <select value={person} onChange={(e) => setPerson(Number(e.target.value))} aria-label="Person">
-                  <option value={-1}>Everyone</option>
-                  {data.people.map((p, i) => (
-                    <option key={p} value={i}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                <Filter
+                  label="Folder"
+                  value={person}
+                  onChange={setPerson}
+                  options={[{ value: -1, label: "All folders" }, ...data.people.map((p, i) => ({ value: i, label: p || "Photos" }))]}
+                />
               )}
               {years.length > 1 && (
-                <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Year">
-                  <option value={0}>All years</option>
-                  {years.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
+                <Filter
+                  label="Year"
+                  value={year}
+                  onChange={setYear}
+                  options={[{ value: 0, label: "All years" }, ...years.map((y) => ({ value: y, label: String(y) }))]}
+                />
               )}
             </div>
             <div className="actions">
-              <button className="icon-btn" onClick={() => setSelecting(true)} aria-label="Select" title="Select">
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={() => setSelecting(true)} aria-label="Select" title="Select">
                 <Icon name="select" />
-              </button>
-              <button
-                className="icon-btn"
+              </Button>
+              <Button variant="ghost" size="icon" className="size-10 rounded-full"
                 onClick={() => fileInput.current?.click()}
                 aria-label="Upload"
                 title="Upload"
               >
                 <Icon name="upload" />
-              </button>
-              <button
-                className={`icon-btn${data?.scan.running ? " spinning" : ""}`}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`size-10 rounded-full${data?.scan.running ? " spinning" : ""}`}
                 onClick={rescan}
                 aria-label="Look for new files"
                 title="Look for new files"
               >
                 <Icon name="refresh" />
-              </button>
-              <button className="icon-btn" onClick={signOut} aria-label="Sign out" title="Sign out">
+              </Button>
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={signOut} aria-label="Sign out" title="Sign out">
                 <Icon name="logout" />
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -271,9 +271,9 @@ export default function Gallery() {
       {data && !shown.length && !data.scan.running && (
         <div className="empty">
           <p>No photos yet.</p>
-          <button className="btn" onClick={() => fileInput.current?.click()}>
+          <Button size="lg" className="h-10 px-4" onClick={() => fileInput.current?.click()}>
             <Icon name="upload" size={18} /> Upload photos
-          </button>
+          </Button>
         </div>
       )}
 
@@ -294,9 +294,9 @@ export default function Gallery() {
                   .filter(Boolean)
                   .join(", ") || "Nothing uploaded"}
               </span>
-              <button className="icon-btn" onClick={uploads.dismiss} aria-label="Close">
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={uploads.dismiss} aria-label="Close">
                 <Icon name="close" size={18} />
-              </button>
+              </Button>
             </>
           ) : (
             <div className="progress">
@@ -304,9 +304,7 @@ export default function Gallery() {
                 Uploading {uploads.state.done + 1} of {uploads.state.total}
               </span>
               <small>{uploads.state.current}</small>
-              <div className="meter">
-                <div style={{ width: `${Math.round(uploads.state.progress * 100)}%` }} />
-              </div>
+              <Progress value={Math.round(uploads.state.progress * 100)} aria-label="Upload progress" />
             </div>
           )}
         </div>
@@ -329,5 +327,35 @@ export default function Gallery() {
         <input type="hidden" name="ids" />
       </form>
     </>
+  );
+}
+
+type Option = { value: number; label: string };
+
+/** A filter dropdown in the top bar. */
+function Filter({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  options: Option[];
+}) {
+  return (
+    <Select items={options} value={value} onValueChange={(v) => v !== null && onChange(v)}>
+      <SelectTrigger aria-label={label} className="h-9 min-w-36 max-w-40 gap-2 border-0 bg-secondary pr-2.5 pl-3 dark:bg-secondary dark:hover:bg-accent/80">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} align="start">
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value} className="py-1.5">
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

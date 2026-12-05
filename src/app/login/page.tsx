@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function Login() {
   const [password, setPassword] = useState("");
@@ -30,17 +32,19 @@ export default function Login() {
       <form onSubmit={submit}>
         <img src="/icon.svg" alt="" width={56} height={56} />
         <h1>Photos</h1>
-        <input
+        {/* 16px text stops iOS Safari zooming in on focus. */}
+        <Input
           type="password"
           placeholder="Password"
           autoComplete="current-password"
           autoFocus
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className="h-11 text-base"
         />
-        <button type="submit" disabled={busy || !password}>
+        <Button type="submit" size="lg" className="h-11 w-full text-base" disabled={busy || !password}>
           {busy ? "Checking…" : "Open"}
-        </button>
+        </Button>
         <p className="error">{error}</p>
       </form>
     </main>
