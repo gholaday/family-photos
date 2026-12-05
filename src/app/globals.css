@@ -17,8 +17,8 @@
   --card-foreground: #ececef;
   --popover: #1a1a1e;
   --popover-foreground: #ececef;
-  --primary: #7fb2ff;
-  --primary-foreground: #0b1626;
+  --primary: #ececef;
+  --primary-foreground: #18181b;
   --secondary: #26262b;
   --secondary-foreground: #ececef;
   --muted: #26262b;
@@ -28,7 +28,7 @@
   --destructive: #ff8a80;
   --border: rgb(255 255 255 / 0.1);
   --input: rgb(255 255 255 / 0.15);
-  --ring: #7fb2ff;
+  --ring: #9a9aa3;
   color-scheme: dark;
 }
 

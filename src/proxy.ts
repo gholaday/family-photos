@@ -12,6 +12,6 @@ export function proxy(req: NextRequest) {
 export const config = {
   // api/upload checks the session itself: the proxy would cap the size of uploads.
   matcher: [
-    "/((?!login|api/login|api/upload|_next/static|_next/image|icon.svg|manifest.webmanifest).*)",
+    "/((?!login|api/login|api/upload|_next/static|_next/image|icon.svg|apple-icon.png|manifest.webmanifest).*)",
   ],
 };

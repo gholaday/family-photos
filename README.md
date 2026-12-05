@@ -20,31 +20,23 @@ Folders are the year and month the photo was taken; file names are the iPhone's 
 3. **Stack:** in Portainer, go to Stacks, then Add stack, and paste [`docker-compose.yml`](docker-compose.yml). Under environment variables add:
    - `APP_PASSWORD`: the family password
    - `TZ`: your time zone, for example `America/Chicago`
-4. Open `http://<nas-address>:8080`.
+4. Open `http://<nas-address>:8484`.
 
 The first start indexes the library and makes thumbnails in the background, which can take a few hours for a large library. Browsing works while it runs.
 
-**Keep it on the home network:** don't forward port 8080 on the router, and leave the Asustor's EZ-Connect off.
+**Keep it on the home network:** don't forward port 8484 on the router, and leave the Asustor's EZ-Connect off.
 
 ## Import from iCloud
 
-On the phone, turn on **Settings → [name] → iCloud → Access iCloud Data on the Web**. If Advanced Data Protection is on, add `--adp-web-access` to the commands below.
+The import is [icloudpd](https://github.com/icloud-photos-downloader/icloud_photos_downloader), in its own Portainer stack.
 
-Then, over SSH on the NAS (turn SSH on in ADM under Services), sign in once. It asks for the Apple ID password and the 2FA code, and remembers the session for a couple of months:
+1. On the phone, turn on **Settings → [name] → iCloud → Access iCloud Data on the Web**. (With Advanced Data Protection on, also add `--adp-web-access` to the command in the stack.)
+2. In Portainer, add a stack named `icloudpd` with [`icloudpd.compose.yml`](icloudpd.compose.yml), and set `APPLE_ID` (and `TZ`) in its environment variables.
+3. Open `http://<nas-address>:8081` and sign in with the Apple ID password and the 2FA code from the phone.
 
-```sh
-docker run -it --rm   -v /volume1/Photos:/data   -v /volume1/Docker/icloudpd:/config   -e TZ=America/Chicago   icloudpd/icloudpd:latest   icloudpd --directory /data --cookie-directory /config     --username APPLE_ID --folder-structure "{:%Y/%m}" --auth-only
-```
+It then downloads originals into `Photos/<year>/<month>/` and stops when it's done (the first time can take many hours; Portainer shows its logs). To fetch new photos later, start the `icloudpd` container again in Portainer: it skips what it already has. The sign-in lasts about two months; after that, the page on port 8081 asks again. Press the refresh icon in the app (or wait up to 6 hours) to see new photos.
 
-Then start the import in the background, so closing SSH doesn't stop it. It is the same command with `-d --name icloud` in place of `-it --rm` and without `--auth-only`:
-
-```sh
-docker run -d --name icloud   -v /volume1/Photos:/data   -v /volume1/Docker/icloudpd:/config   -e TZ=America/Chicago   icloudpd/icloudpd:latest   icloudpd --directory /data --cookie-directory /config     --username APPLE_ID --folder-structure "{:%Y/%m}" --no-progress-bar
-```
-
-`docker logs -f icloud` shows progress, and `docker rm icloud` cleans up once it's done. A first import can take many hours. It downloads originals into `Photos/<year>/<month>/` and skips what it already has, so running it again later only fetches new photos. Press the refresh icon in the app (or wait up to 6 hours) to see them.
-
-Keep `--folder-structure` as it is: icloudpd recognises what it already has by path, so changing it would download everything again.
+Keep `--folder-structure` as it is: icloudpd recognises what it already has by path, so changing it would download everything again. The `Docker/icloudpd` folder holds the sign-in session: keep it private.
 
 ## Freeing up iCloud
 
@@ -52,10 +44,15 @@ Once photos are off iCloud, the NAS holds the only copy, so back it up first (be
 
 1. **Compare counts.** The phone shows them at the bottom of the Library; the app should show about the same.
 2. **Check a few** videos and Live Photos in the app.
-3. **Dry run.** The import command (the `-it --rm` form) with these added deletes nothing and lists what would go:
-   `--keep-icloud-recent-days 90 --dry-run`
-4. **Delete.** Run it again without `--dry-run`. It downloads anything still missing, then deletes from iCloud every photo older than 90 days that is on the NAS. Use `0` to delete everything. With iCloud Photos on, this also removes them from the phone, so the last 90 days stay there.
+3. **Dry run.** In Portainer, edit the `icloudpd` stack, add these lines to the end of `command`, and start it. It deletes nothing; its log lists what would go:
+   ```yaml
+         - --keep-icloud-recent-days
+         - "90"
+         - --dry-run
+   ```
+4. **Delete.** Remove the `--dry-run` line and start it again. It downloads anything still missing, then deletes from iCloud every photo older than 90 days that is on the NAS. Use `0` to delete everything. With iCloud Photos on, this also removes them from the phone, so the last 90 days stay there.
 5. **Empty Recently Deleted** (Photos → Albums) to get the space back. Deleted items stay there for 30 days, which is your undo, so wait until you're happy.
+6. Take the lines out of the stack again, so later imports only download.
 
 Don't use `--auto-delete`: it deletes NAS copies of photos deleted in iCloud.
 

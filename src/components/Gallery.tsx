@@ -212,14 +212,14 @@ export default function Gallery() {
           </>
         ) : (
           <>
-            <h1>Photos</h1>
+            <h1>Photo Vault</h1>
             <div className="filters">
               {data && data.people.length > 1 && (
                 <Filter
                   label="Folder"
                   value={person}
                   onChange={setPerson}
-                  options={[{ value: -1, label: "All folders" }, ...data.people.map((p, i) => ({ value: i, label: p || "Photos" }))]}
+                  options={[{ value: -1, label: "All folders" }, ...data.people.map((p, i) => ({ value: i, label: p || "Photo Vault" }))]}
                 />
               )}
               {years.length > 1 && (

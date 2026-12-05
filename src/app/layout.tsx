@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Photos",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, title: "Photos", statusBarStyle: "black-translucent" },
+  title: "Photo Vault",
+  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
+  appleWebApp: { capable: true, title: "Photo Vault", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

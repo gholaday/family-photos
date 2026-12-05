@@ -1,0 +1,36 @@
+# iCloud import, as its own Portainer stack (separate from the app).
+# Set APPLE_ID (and TZ) in Portainer's environment variables.
+#
+# It runs once and stops: start the container in Portainer whenever you
+# want new photos. If it needs a sign-in, open http://<nas-address>:8081
+# and type the Apple ID password and the 2FA code there. The password
+# isn't stored; the sign-in session (in /config) lasts about two months.
+
+services:
+  icloudpd:
+    image: icloudpd/icloudpd:latest
+    container_name: icloudpd
+    restart: "no"
+    ports:
+      - "8081:8080" # sign-in page
+    environment:
+      TZ: ${TZ:-America/Chicago}
+    volumes:
+      - /volume1/Photos:/data
+      - /volume1/Docker/icloudpd:/config
+    command:
+      - icloudpd
+      - --username
+      - ${APPLE_ID:?Set APPLE_ID}
+      - --directory
+      - /data
+      - --cookie-directory
+      - /config
+      # Keep as is: icloudpd knows what it has by path, so changing it re-downloads everything.
+      - --folder-structure
+      - "{:%Y/%m}"
+      - --password-provider
+      - webui
+      - --mfa-provider
+      - webui
+      - --no-progress-bar

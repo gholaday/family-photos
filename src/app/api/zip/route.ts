@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   return new Response(Readable.toWeb(out) as ReadableStream, {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="photos-${stamp}.zip"`,
+      "Content-Disposition": `attachment; filename="photo-vault-${stamp}.zip"`,
     },
   });
 }

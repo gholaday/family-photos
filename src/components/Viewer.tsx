@@ -113,7 +113,7 @@ export function Viewer({
           <Button
             variant="ghost"
             size="icon"
-            className={`size-10 rounded-full${playLive ? " text-primary hover:text-primary" : ""}`}
+            className={`size-10 rounded-full${playLive ? " bg-white/15 hover:bg-white/20" : ""}`}
             onClick={() => setPlayLive((p) => !p)}
             aria-label="Play Live Photo"
             title="Play Live Photo"

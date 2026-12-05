@@ -30,8 +30,7 @@ export default function Login() {
   return (
     <main className="login">
       <form onSubmit={submit}>
-        <img src="/icon.svg" alt="" width={56} height={56} />
-        <h1>Photos</h1>
+        <h1>Photo Vault</h1>
         {/* 16px text stops iOS Safari zooming in on focus. */}
         <Input
           type="password"
