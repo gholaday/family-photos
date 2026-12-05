@@ -84,7 +84,7 @@ Needs Node 22+, pnpm, ffmpeg and libheif (`heif-dec` or `heif-convert`).
 pnpm install
 cp .env.example .env    # set APP_PASSWORD
 pnpm dev                # http://localhost:3000, library in ./library/<year>/<month>, index in ./data
-pnpm test               # Live Photo pairing
+pnpm test               # Live Photo pairing, grid layout
 ```
 
 Pushing to `main` builds `ghcr.io/gholaday/family-photos:latest`. To update the NAS, re-pull the stack in Portainer.

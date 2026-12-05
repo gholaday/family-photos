@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Icon } from "./Icon";
-import { type Item, thumbUrl } from "./item";
+import type { Item } from "./item";
+import { PhotoGrid } from "./PhotoGrid";
 import { useUploads } from "./useUploads";
 import { Viewer } from "./Viewer";
 
@@ -15,23 +16,16 @@ type Data = {
   scan: { running: boolean; indexed: number; error: string | null };
 };
 
-const PAGE = 300;
-
-const monthLabel = (t: number) =>
-  new Date(t).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-
 export default function Gallery() {
   const [data, setData] = useState<Data | null>(null);
   const [person, setPerson] = useState(-1);
   const [year, setYear] = useState(0);
-  const [limit, setLimit] = useState(PAGE);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [open, setOpen] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const zipForm = useRef<HTMLFormElement>(null);
-  const sentinel = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/media", { cache: "no-store" });
@@ -75,23 +69,8 @@ export default function Gallery() {
   );
 
   useEffect(() => {
-    setLimit(PAGE);
     window.scrollTo({ top: 0 });
   }, [person, year]);
-
-  // Render more as the bottom comes into view.
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) setLimit((l) => l + PAGE);
-      },
-      { rootMargin: "1200px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [shown.length]);
 
   // Drag files anywhere onto the page to upload them.
   useEffect(() => {
@@ -159,41 +138,6 @@ export default function Gallery() {
     await fetch("/api/logout", { method: "POST" });
     window.location.href = "/login";
   }
-
-  const tiles: React.ReactNode[] = [];
-  let lastMonth = "";
-  shown.slice(0, limit).forEach((it, i) => {
-    const month = monthLabel(it[1]);
-    if (month !== lastMonth) {
-      lastMonth = month;
-      tiles.push(
-        <h2 key={`m-${month}`} className="month">
-          {month}
-        </h2>,
-      );
-    }
-    const isSelected = selected.has(it[0]);
-    tiles.push(
-      <button
-        key={it[0]}
-        className={`tile${isSelected ? " selected" : ""}`}
-        onClick={() => (selecting ? toggle(it[0]) : setOpen(i))}
-      >
-        <img src={thumbUrl(it, "grid")} alt="" loading="lazy" decoding="async" />
-        {it[3] === 1 && (
-          <span className="badge">
-            <Icon name="play" size={14} />
-          </span>
-        )}
-        {it[4] > 0 && (
-          <span className="badge">
-            <Icon name="live" size={14} />
-          </span>
-        )}
-        {selecting && <span className="check" />}
-      </button>,
-    );
-  });
 
   return (
     <>
@@ -265,8 +209,13 @@ export default function Gallery() {
       )}
       {data?.scan.error && <p className="status error">Couldn&apos;t read the library: {data.scan.error}</p>}
 
-      <main className={`grid${data ? " loaded" : ""}`}>{tiles}</main>
-      <div ref={sentinel} className="sentinel" />
+      <PhotoGrid
+        items={shown}
+        loaded={!!data}
+        selecting={selecting}
+        selected={selected}
+        onTile={(i) => (selecting ? toggle(shown[i][0]) : setOpen(i))}
+      />
 
       {data && !shown.length && !data.scan.running && (
         <div className="empty">

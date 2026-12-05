@@ -166,13 +166,26 @@
 
 /* Grid */
 
+/* Rows are placed by PhotoGrid (see layout.ts); only those near the screen exist. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 3px;
-  padding: 0 3px 24px;
+  position: relative;
   opacity: 0;
   transition: opacity 0.3s;
+}
+
+.grid-row,
+.month {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.grid-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: var(--gap);
+  padding: 0 var(--pad);
 }
 
 .grid.loaded {
@@ -180,11 +193,6 @@
 }
 
 @media (max-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-    padding: 0 0 24px;
-  }
   .bar {
     flex-wrap: wrap;
     row-gap: 4px;
@@ -199,16 +207,13 @@
   }
 }
 
-@media (max-width: 340px) {
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 .month {
-  grid-column: 1 / -1;
-  margin: 18px 13px 6px;
+  /* 45px tall in all: MONTH_HEIGHT in layout.ts. */
+  height: 45px;
+  margin: 0;
+  padding: 18px 13px 6px;
   font-size: 15px;
+  line-height: 21px;
   font-weight: 600;
 }
 
@@ -258,10 +263,6 @@
   background: var(--primary);
   border-color: var(--primary);
   box-shadow: inset 0 0 0 3px var(--primary-foreground);
-}
-
-.sentinel {
-  height: 1px;
 }
 
 .empty {
