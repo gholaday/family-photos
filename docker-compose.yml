@@ -1,0 +1,15 @@
+# Family photos on the NAS. Paths are for an Asustor (shares live in /volume1).
+# Set APP_PASSWORD (and TZ) in Portainer's environment variables.
+
+services:
+  photos:
+    image: ghcr.io/gholaday/family-photos:latest
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - /volume1/Photos:/photos
+      - /volume1/Docker/family-photos:/data

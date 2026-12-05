@@ -1,0 +1,22 @@
+import path from "node:path";
+
+/** The photo library: one folder per person, files anywhere below. */
+export const PHOTOS_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.PHOTOS_DIR ?? "library");
+
+/** The index database and thumbnail cache. Safe to delete: it is rebuilt. */
+export const DATA_DIR = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR ?? "data");
+
+/** Folder inside the library that web uploads go into. */
+export const UPLOAD_FOLDER = process.env.UPLOAD_FOLDER ?? "Uploads";
+
+/** Thumbnails made at once. Two suits a four-core NAS. */
+export const THUMB_CONCURRENCY = Number(process.env.THUMB_CONCURRENCY ?? 2);
+
+/** Absolute path of a library-relative path, refusing anything outside the library. */
+export function libraryPath(rel: string): string {
+  const abs = path.resolve(/*turbopackIgnore: true*/ PHOTOS_DIR, rel);
+  if (abs !== PHOTOS_DIR && !abs.startsWith(PHOTOS_DIR + path.sep)) {
+    throw new Error("Path outside the library");
+  }
+  return abs;
+}
