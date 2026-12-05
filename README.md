@@ -18,13 +18,10 @@ Each top folder is a person in the filter. HEIC, JPEG, PNG, GIF, WebP, MOV and M
 
 1. **Docker:** in App Central, install **Portainer CE**.
 2. **Folders:** in File Explorer, create the share `Photos` (with a folder per person inside) and `Docker/family-photos` for the app's index.
-3. **Image access:** the image is private on GitHub. On the NAS, sign in once:
-   `docker login ghcr.io -u gholaday` with a GitHub token that has `read:packages`.
-   (Or make the package public in GitHub → Packages; it contains no photos or passwords.)
-4. **Stack:** in Portainer, go to Stacks, then Add stack, and paste [`docker-compose.yml`](docker-compose.yml). Under environment variables add:
+3. **Stack:** in Portainer, go to Stacks, then Add stack, and paste [`docker-compose.yml`](docker-compose.yml). Under environment variables add:
    - `APP_PASSWORD`: the family password
    - `TZ`: your time zone, for example `America/Chicago`
-5. Open `http://<nas-address>:8080`.
+4. Open `http://<nas-address>:8080`.
 
 The first start indexes the library and makes thumbnails in the background, which can take a few hours for a large library. Browsing works while it runs.
 
