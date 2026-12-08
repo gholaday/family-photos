@@ -10,8 +10,10 @@ export type Row =
   | { kind: "month"; top: number; height: number; at: number }
   | { kind: "tiles"; top: number; height: number; start: number; end: number };
 
-export const MONTH_HEIGHT = 45;
+export const MONTH_HEIGHT = 56;
 export const BOTTOM_PADDING = 24;
+/** Smallest desktop tile. Bigger tiles mean fewer photos to fetch per screen. */
+export const MIN_TILE = 180;
 
 /** Columns and tile size. Phones (≤600px wide) get 4 columns, tiny screens 3. */
 export function gridMetrics(width: number, phone: boolean, tiny: boolean): Metrics {
@@ -23,8 +25,8 @@ export function gridMetrics(width: number, phone: boolean, tiny: boolean): Metri
   const gap = 3;
   const pad = 3;
   const inner = width - 2 * pad;
-  // As many 120px-or-wider tiles as fit.
-  const cols = Math.max(1, Math.floor((inner + gap) / (120 + gap)));
+  // As many tiles of at least MIN_TILE as fit.
+  const cols = Math.max(1, Math.floor((inner + gap) / (MIN_TILE + gap)));
   return { cols, gap, pad, tile: (inner - (cols - 1) * gap) / cols };
 }
 
@@ -72,4 +74,33 @@ export function visibleRows(rows: Row[], from: number, to: number): [number, num
   let last = lo;
   while (last + 1 < rows.length && rows[last + 1].top < to) last++;
   return [lo, last];
+}
+
+/** Where each year begins in the grid (rows newest first): the top of its first month heading. */
+export function yearMarks(rows: Row[]): { year: number; top: number }[] {
+  const marks: { year: number; top: number }[] = [];
+  for (const r of rows) {
+    if (r.kind !== "month") continue;
+    const year = new Date(r.at).getFullYear();
+    if (marks.at(-1)?.year !== year) marks.push({ year, top: r.top });
+  }
+  return marks;
+}
+
+/** The month at `at` pixels down the grid: the heading at or above it (its time and top). */
+export function monthAt(rows: Row[], at: number): { at: number; top: number } | null {
+  if (!rows.length) return null;
+  // Last row starting at or above `at`.
+  let lo = 0;
+  let hi = rows.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (rows[mid].top <= at) lo = mid;
+    else hi = mid - 1;
+  }
+  for (let r = lo; r >= 0; r--) {
+    const row = rows[r];
+    if (row.kind === "month") return { at: row.at, top: row.top };
+  }
+  return null;
 }

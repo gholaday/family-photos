@@ -4,12 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type Item, thumbUrl } from "./item";
 import { Icon } from "./Icon";
 import { type Metrics, buildRows, gridMetrics, visibleRows } from "./layout";
+import { Scrubber } from "./Scrubber";
+
+/** Scrolling faster than this (px/ms, about 2.5 screens a second) skips loading images. */
+const FLING = 2.5;
 
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 
 /**
  * The photo grid. Only the rows near the screen exist in the page, so a
  * library of 100,000 photos uses as much memory as one of a few hundred.
+ * Images load only for rows on or next to the screen, and not at all while
+ * the page flies past (a fling, or dragging the year scrubber).
  */
 export function PhotoGrid({
   items,
@@ -27,6 +33,12 @@ export function PhotoGrid({
   const el = useRef<HTMLElement>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [range, setRange] = useState<[number, number]>([0, -1]);
+  // Rows whose images should load: the screen and a quarter screen either side.
+  const [near, setNear] = useState<[number, number]>([0, -1]);
+  const [flinging, setFlinging] = useState(false);
+  const [scrubbing, setScrubbing] = useState(false);
+  // Tiles whose image has been asked for keep it, even while flinging.
+  const requested = useRef(new Set<number>());
 
   // Columns follow the grid's width and the same breakpoints as the CSS.
   useEffect(() => {
@@ -51,12 +63,25 @@ export function PhotoGrid({
     const node = el.current;
     if (!node) return;
     let frame = 0;
+    let settle = 0;
+    let last = { top: NaN, time: 0 };
+    const same = (a: number, b: number) => (r: [number, number]) =>
+      r[0] === a && r[1] === b ? r : ([a, b] as [number, number]);
     const update = () => {
       frame = 0;
       const top = -node.getBoundingClientRect().top;
       const screen = window.innerHeight;
+      const now = performance.now();
+      if (Math.abs(top - last.top) / Math.max(1, now - last.time) > FLING) {
+        setFlinging(true);
+        clearTimeout(settle);
+        settle = window.setTimeout(() => setFlinging(false), 150);
+      }
+      last = { top, time: now };
       const [a, b] = visibleRows(layout.rows, top - screen, top + 2 * screen);
-      setRange((r) => (r[0] === a && r[1] === b ? r : [a, b]));
+      setRange(same(a, b));
+      const [c, d] = visibleRows(layout.rows, top - screen / 4, top + screen * 1.25);
+      setNear(same(c, d));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -66,11 +91,13 @@ export function PhotoGrid({
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, [layout]);
 
+  const loading = !flinging && !scrubbing;
   const rows = [];
   for (let r = range[0]; r <= range[1]; r++) {
     const row = layout.rows[r];
@@ -84,15 +111,18 @@ export function PhotoGrid({
       continue;
     }
     const tiles = [];
+    const load = loading && r >= near[0] && r <= near[1];
     for (let i = row.start; i < row.end; i++) {
       const it = items[i];
+      const image = load || requested.current.has(it[0]);
+      if (image) requested.current.add(it[0]);
       tiles.push(
         <button
           key={it[0]}
           className={`tile${selected.has(it[0]) ? " selected" : ""}`}
           onClick={() => onTile(i)}
         >
-          <img src={thumbUrl(it, "grid")} alt="" decoding="async" />
+          {image && <img src={thumbUrl(it, "grid")} alt="" decoding="async" />}
           {it[3] === 1 && (
             <span className="badge">
               <Icon name="play" size={14} />
@@ -124,8 +154,11 @@ export function PhotoGrid({
     : undefined;
 
   return (
-    <main ref={el} className={`grid${loaded ? " loaded" : ""}`} style={style}>
-      {rows}
-    </main>
+    <>
+      <main ref={el} className={`grid${loaded ? " loaded" : ""}`} style={style}>
+        {rows}
+      </main>
+      <Scrubber rows={layout.rows} grid={el} onScrub={setScrubbing} />
+    </>
   );
 }

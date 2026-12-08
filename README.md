@@ -1,6 +1,6 @@
 # Family Photos
 
-A small, private photo archive for the NAS. Browse everything by month, filter by year, view full screen, download originals (one, or several as a zip) and upload from any browser. It is only reachable on the home network, behind one shared password.
+A small, private photo archive for the NAS. Browse everything by month, jump to any year with the scrubber at the right edge (as in Google Photos; on a phone it appears while you scroll), filter by year, view full screen, download originals (one, or several as a zip) and upload from any browser. It is only reachable on the home network, behind one shared password.
 
 The photos stay as plain folders on the NAS. The app never changes, moves or deletes them: it keeps a small index and a thumbnail cache next to them, both safe to delete.
 
@@ -84,7 +84,7 @@ Needs Node 22+, pnpm, ffmpeg and libheif (`heif-dec` or `heif-convert`).
 pnpm install
 cp .env.example .env    # set APP_PASSWORD
 pnpm dev                # http://localhost:3000, library in ./library/<year>/<month>, index in ./data
-pnpm test               # Live Photo pairing, grid layout
+pnpm test               # Live Photo pairing, grid layout, scrubber years
 ```
 
 Pushing to `main` builds `ghcr.io/gholaday/family-photos:latest`. To update the NAS, re-pull the stack in Portainer.

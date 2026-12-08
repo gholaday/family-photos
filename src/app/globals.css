@@ -208,13 +208,128 @@
 }
 
 .month {
-  /* 45px tall in all: MONTH_HEIGHT in layout.ts. */
-  height: 45px;
+  /* 56px tall in all: MONTH_HEIGHT in layout.ts. */
+  height: 56px;
   margin: 0;
-  padding: 18px 13px 6px;
-  font-size: 15px;
-  line-height: 21px;
+  padding: 20px 13px 10px;
+  font-size: 19px;
+  line-height: 26px;
   font-weight: 600;
+}
+
+/* Year scrubber (Scrubber.tsx): the page's scrollbar, so hide the browser's own. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+.scrubber {
+  position: fixed;
+  right: 0;
+  z-index: 5;
+  width: 40px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.scrub-year {
+  position: absolute;
+  top: -7px;
+  right: 11px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+  color: rgb(236 236 239 / 0.7);
+  pointer-events: none;
+}
+
+.scrubber:hover .scrub-year,
+.scrubber.dragging .scrub-year {
+  color: var(--foreground);
+}
+
+/* Where the page is: a white pill at the edge. */
+.scrub-thumb {
+  position: absolute;
+  top: calc(var(--at) * (100% - 32px));
+  right: 2px;
+  width: 5px;
+  height: 32px;
+  border-radius: 3px;
+  background: var(--foreground);
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+/* The pointer's spot: a line across the track and the month beside it. */
+.scrub-hover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.scrub-label {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -18px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--popover);
+  color: var(--foreground);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+}
+
+/* Desktop: the track has its own gutter beside the grid. */
+@media (min-width: 601px) {
+  .grid {
+    margin-right: 40px;
+  }
+}
+
+/* Phones: the scrubber sits over the photos and appears while the page
+   scrolls; dragging in it then steps through the months. */
+@media (max-width: 600px) {
+  .scrubber {
+    width: 56px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: linear-gradient(to left, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.45) 60%, transparent);
+  }
+  .scrubber.active {
+    pointer-events: auto;
+    opacity: 1;
+  }
+  .scrub-year {
+    right: 14px;
+    color: var(--foreground);
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  }
+  .scrub-thumb {
+    top: calc(var(--at) * (100% - 48px));
+    width: 6px;
+    height: 48px;
+    transition: width 0.15s;
+  }
+  .scrubber.dragging .scrub-thumb {
+    width: 8px;
+  }
+  .scrub-hover {
+    background: none;
+  }
 }
 
 .tile {
