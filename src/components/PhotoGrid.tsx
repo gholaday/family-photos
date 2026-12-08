@@ -6,6 +6,9 @@ import { Icon } from "./Icon";
 import { type Metrics, buildRows, gridMetrics, visibleRows } from "./layout";
 import { Scrubber } from "./Scrubber";
 
+/** How long the mouse rests on a tile before its full-screen image is fetched. */
+const HOVER_PRELOAD_MS = 150;
+
 /** Scrolling faster than this (px/ms, about 2.5 screens a second) skips loading images. */
 const FLING = 2.5;
 
@@ -39,6 +42,18 @@ export function PhotoGrid({
   const [scrubbing, setScrubbing] = useState(false);
   // Tiles whose image has been asked for keep it, even while flinging.
   const requested = useRef(new Set<number>());
+  // Resting the mouse on a tile fetches its full-screen image, so opening it is quick.
+  const hoverTimer = useRef(0);
+  const preloaded = useRef(new Set<number>());
+  const hoverStart = (e: React.PointerEvent, it: Item) => {
+    clearTimeout(hoverTimer.current);
+    if (e.pointerType !== "mouse" || selecting || preloaded.current.has(it[0])) return;
+    hoverTimer.current = window.setTimeout(() => {
+      preloaded.current.add(it[0]);
+      new Image().src = thumbUrl(it, "large");
+    }, HOVER_PRELOAD_MS);
+  };
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   // Columns follow the grid's width and the same breakpoints as the CSS.
   useEffect(() => {
@@ -121,6 +136,8 @@ export function PhotoGrid({
           key={it[0]}
           className={`tile${selected.has(it[0]) ? " selected" : ""}`}
           onClick={() => onTile(i)}
+          onPointerEnter={(e) => hoverStart(e, it)}
+          onPointerLeave={() => clearTimeout(hoverTimer.current)}
         >
           {image && <img src={thumbUrl(it, "grid")} alt="" decoding="async" />}
           {it[3] === 1 && (
