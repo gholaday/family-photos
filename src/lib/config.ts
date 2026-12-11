@@ -20,3 +20,9 @@ export function libraryPath(rel: string): string {
   }
   return abs;
 }
+
+/**
+ * Folder inside the library that deleted files are moved to, under their old
+ * paths, so they can be put back. A dot folder, so the scan skips it.
+ */
+export const RECYCLE_FOLDER = process.env.RECYCLE_FOLDER ?? ".recycle";

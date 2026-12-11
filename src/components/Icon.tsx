@@ -7,6 +7,7 @@ import {
   Play,
   RefreshCw,
   SquareCheck,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const ICONS = {
   right: ChevronRight,
   play: Play,
   live: CircleDot,
+  delete: Trash2,
 } as const;
 
 export type IconName = keyof typeof ICONS;

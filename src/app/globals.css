@@ -167,7 +167,7 @@
 /* Grid */
 
 /* Rows are placed by PhotoGrid (see layout.ts); only those near the screen exist. */
-.grid {
+.photo-grid {
   position: relative;
   opacity: 0;
   transition: opacity 0.3s;
@@ -188,7 +188,7 @@
   padding: 0 var(--pad);
 }
 
-.grid.loaded {
+.photo-grid.loaded {
   opacity: 1;
 }
 
@@ -293,7 +293,7 @@ html::-webkit-scrollbar {
 
 /* Desktop: the track has its own gutter beside the grid. */
 @media (min-width: 601px) {
-  .grid {
+  .photo-grid {
     margin-right: 40px;
   }
 }

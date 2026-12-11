@@ -1,6 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +34,8 @@ export default function Gallery() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [open, setOpen] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  /** The delete confirmation: "ask" while open, "busy" while deleting, or an error. */
+  const [deleting, setDeleting] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const zipForm = useRef<HTMLFormElement>(null);
 
@@ -75,7 +87,17 @@ export default function Gallery() {
   // Drag files anywhere onto the page to upload them.
   useEffect(() => {
     let depth = 0;
-    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files");
+    // dragstart fires only for drags that begin inside this page (e.g. a
+    // photo's <img>, which browsers expose as a file). Those are not uploads.
+    let internal = false;
+    const start = () => {
+      internal = true;
+    };
+    const end = () => {
+      internal = false;
+    };
+    const hasFiles = (e: DragEvent) =>
+      !internal && e.dataTransfer?.types.includes("Files");
     const enter = (e: DragEvent) => {
       if (!hasFiles(e)) return;
       depth++;
@@ -95,11 +117,15 @@ export default function Gallery() {
       setDragging(false);
       addUploads([...(e.dataTransfer?.files ?? [])]);
     };
+    window.addEventListener("dragstart", start);
+    window.addEventListener("dragend", end);
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
     window.addEventListener("dragover", over);
     window.addEventListener("drop", drop);
     return () => {
+      window.removeEventListener("dragstart", start);
+      window.removeEventListener("dragend", end);
       window.removeEventListener("dragenter", enter);
       window.removeEventListener("dragleave", leave);
       window.removeEventListener("dragover", over);
@@ -129,6 +155,23 @@ export default function Gallery() {
     stopSelecting();
   }
 
+  async function deleteSelected() {
+    setDeleting("busy");
+    const res = await fetch("/api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: [...selected] }),
+    }).catch(() => null);
+    const r = res?.ok ? ((await res.json()) as { deleted: number; failed: number }) : null;
+    load();
+    if (r && !r.failed) {
+      setDeleting(null);
+      stopSelecting();
+    } else {
+      setDeleting(r ? `${r.failed} couldn't be deleted.` : "Delete failed. Try again.");
+    }
+  }
+
   async function rescan() {
     await fetch("/api/scan", { method: "POST" });
     load();
@@ -148,6 +191,9 @@ export default function Gallery() {
             <div className="actions">
               <Button size="lg" className="h-10 px-4" disabled={!selected.size} onClick={downloadSelected}>
                 <Icon name="download" size={18} /> Download
+              </Button>
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" disabled={!selected.size} onClick={() => setDeleting("ask")} aria-label="Delete" title="Delete">
+                <Icon name="delete" />
               </Button>
               <Button variant="ghost" size="icon" className="size-10 rounded-full" onClick={stopSelecting} aria-label="Cancel" title="Cancel">
                 <Icon name="close" />
@@ -260,6 +306,27 @@ export default function Gallery() {
       )}
 
       {dragging && <div className="drop">Drop to upload</div>}
+
+      <AlertDialog open={deleting !== null} onOpenChange={(o) => !o && deleting !== "busy" && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Delete {selected.size} {selected.size === 1 ? "photo" : "photos"}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleting === "ask" || deleting === "busy"
+                ? "Deleted photos can be restored."
+                : deleting}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting === "busy"}>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={deleting === "busy"} onClick={deleteSelected}>
+              <Icon name="delete" size={16} /> Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <input
         ref={fileInput}

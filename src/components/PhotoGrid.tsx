@@ -172,7 +172,7 @@ export function PhotoGrid({
 
   return (
     <>
-      <main ref={el} className={`grid${loaded ? " loaded" : ""}`} style={style}>
+      <main ref={el} className={`photo-grid${loaded ? " loaded" : ""}`} style={style}>
         {rows}
       </main>
       <Scrubber rows={layout.rows} grid={el} onScrub={setScrubbing} />
