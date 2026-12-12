@@ -133,15 +133,6 @@ export default function Gallery() {
     };
   }, [addUploads]);
 
-  function toggle(id: number) {
-    setSelected((s) => {
-      const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
   function stopSelecting() {
     setSelecting(false);
     setSelected(new Set());
@@ -189,8 +180,8 @@ export default function Gallery() {
           <>
             <h1>{selected.size ? `${selected.size} selected` : "Select photos"}</h1>
             <div className="actions">
-              <Button size="lg" className="h-10 px-4" disabled={!selected.size} onClick={downloadSelected}>
-                <Icon name="download" size={18} /> Download
+              <Button variant="ghost" size="icon" className="size-10 rounded-full" disabled={!selected.size} onClick={downloadSelected} aria-label="Download" title="Download">
+                <Icon name="download" />
               </Button>
               <Button variant="ghost" size="icon" className="size-10 rounded-full" disabled={!selected.size} onClick={() => setDeleting("ask")} aria-label="Delete" title="Delete">
                 <Icon name="delete" />
@@ -260,7 +251,8 @@ export default function Gallery() {
         loaded={!!data}
         selecting={selecting}
         selected={selected}
-        onTile={(i) => (selecting ? toggle(shown[i][0]) : setOpen(i))}
+        onSelect={setSelected}
+        onOpen={setOpen}
       />
 
       {data && !shown.length && !data.scan.running && (

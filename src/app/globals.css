@@ -192,6 +192,10 @@
   opacity: 1;
 }
 
+.photo-grid.selecting {
+  user-select: none;
+}
+
 @media (max-width: 600px) {
   .bar {
     flex-wrap: wrap;

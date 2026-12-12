@@ -4,6 +4,8 @@ A small, private photo archive for the NAS. Browse everything by month, jump to 
 
 The photos stay as plain folders on the NAS. The app never changes or erases them: it keeps a small index and a thumbnail cache next to them, both safe to delete.
 
+To select several photos, press the select icon, then click them, shift-click to take everything in between, or drag across them with the mouse.
+
 **Deleting** (select photos, then the bin icon) moves them, with their Live Photo videos, into `Photos/.recycle/` under the same folders. To get one back, move it back to its folder in File Explorer and press the refresh icon. To free the space for good, empty `.recycle` yourself (turn on "Show hidden files" to see it).
 
 ```

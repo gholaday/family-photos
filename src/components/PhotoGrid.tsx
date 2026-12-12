@@ -12,6 +12,19 @@ const HOVER_PRELOAD_MS = 150;
 /** Scrolling faster than this (px/ms, about 2.5 screens a second) skips loading images. */
 const FLING = 2.5;
 
+/** While drag-selecting, the page scrolls when the mouse is this close to the top or bottom. */
+const EDGE = 80;
+
+/** `base` with the photos from index a to b (either way round) added, or removed. */
+function withRange(base: Set<number>, items: Item[], a: number, b: number, add: boolean) {
+  const next = new Set(base);
+  for (let k = Math.min(a, b); k <= Math.max(a, b); k++) {
+    if (add) next.add(items[k][0]);
+    else next.delete(items[k][0]);
+  }
+  return next;
+}
+
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
 
 /**
@@ -25,13 +38,15 @@ export function PhotoGrid({
   loaded,
   selecting,
   selected,
-  onTile,
+  onSelect,
+  onOpen,
 }: {
   items: Item[];
   loaded: boolean;
   selecting: boolean;
   selected: Set<number>;
-  onTile: (index: number) => void;
+  onSelect: (next: Set<number>) => void;
+  onOpen: (index: number) => void;
 }) {
   const el = useRef<HTMLElement>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
@@ -54,6 +69,93 @@ export function PhotoGrid({
     }, HOVER_PRELOAD_MS);
   };
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  // Selecting: a click toggles a photo, shift-click selects everything from
+  // the last one clicked, and dragging with the mouse selects (or, starting
+  // on a selected photo, deselects) every photo it passes over.
+  const anchor = useRef<number | null>(null);
+  const drag = useRef<{ start: number; add: boolean; base: Set<number>; moved: boolean; x: number; y: number } | null>(null);
+  const skipClick = useRef(false);
+  const latest = useRef({ items, selected, onSelect });
+  latest.current = { items, selected, onSelect };
+  useEffect(() => {
+    anchor.current = null;
+  }, [items, selecting]);
+
+  const tileClick = (e: React.MouseEvent, i: number) => {
+    if (!selecting) return onOpen(i);
+    if (skipClick.current) {
+      skipClick.current = false;
+      return;
+    }
+    const id = items[i][0];
+    if (e.shiftKey && anchor.current !== null && anchor.current < items.length) {
+      onSelect(withRange(selected, items, anchor.current, i, true));
+    } else {
+      onSelect(withRange(selected, items, i, i, !selected.has(id)));
+    }
+    anchor.current = i;
+  };
+
+  const tileDown = (e: React.PointerEvent, i: number) => {
+    if (!selecting || e.pointerType !== "mouse" || e.button !== 0) return;
+    e.preventDefault(); // No text selection or image dragging.
+    if (e.shiftKey) return;
+    skipClick.current = false;
+    drag.current = { start: i, add: !selected.has(items[i][0]), base: selected, moved: false, x: e.clientX, y: e.clientY };
+  };
+
+  useEffect(() => {
+    if (!selecting) return;
+    let frame = 0;
+    const pick = () => {
+      const d = drag.current;
+      if (!d) return;
+      const tile = document.elementFromPoint(d.x, d.y)?.closest<HTMLElement>("[data-index]");
+      const i = tile ? Number(tile.dataset.index) : NaN;
+      if (Number.isNaN(i) || (i === d.start && !d.moved)) return;
+      d.moved = true;
+      anchor.current = i;
+      const { items, onSelect } = latest.current;
+      onSelect(withRange(d.base, items, d.start, i, d.add));
+    };
+    // Near the top or bottom edge, keep scrolling (faster closer in) and keep selecting.
+    const scroll = () => {
+      frame = 0;
+      const d = drag.current;
+      if (!d?.moved) return;
+      const speed =
+        d.y < EDGE ? -(EDGE - d.y) / 3 : d.y > window.innerHeight - EDGE ? (d.y - window.innerHeight + EDGE) / 3 : 0;
+      if (!speed) return;
+      window.scrollBy(0, speed);
+      pick();
+      frame = requestAnimationFrame(scroll);
+    };
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      pick();
+      if (!frame) frame = requestAnimationFrame(scroll);
+    };
+    const up = () => {
+      if (drag.current?.moved) skipClick.current = true;
+      drag.current = null;
+      // A drag that ends off its first tile fires no click to clear the flag.
+      setTimeout(() => (skipClick.current = false));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      cancelAnimationFrame(frame);
+      drag.current = null;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [selecting]);
 
   // Columns follow the grid's width and the same breakpoints as the CSS.
   useEffect(() => {
@@ -135,11 +237,13 @@ export function PhotoGrid({
         <button
           key={it[0]}
           className={`tile${selected.has(it[0]) ? " selected" : ""}`}
-          onClick={() => onTile(i)}
+          data-index={i}
+          onClick={(e) => tileClick(e, i)}
+          onPointerDown={(e) => tileDown(e, i)}
           onPointerEnter={(e) => hoverStart(e, it)}
           onPointerLeave={() => clearTimeout(hoverTimer.current)}
         >
-          {image && <img src={thumbUrl(it, "grid")} alt="" decoding="async" />}
+          {image && <img src={thumbUrl(it, "grid")} alt="" decoding="async" draggable={!selecting} />}
           {it[3] === 1 && (
             <span className="badge">
               <Icon name="play" size={14} />
@@ -172,7 +276,7 @@ export function PhotoGrid({
 
   return (
     <>
-      <main ref={el} className={`photo-grid${loaded ? " loaded" : ""}`} style={style}>
+      <main ref={el} className={`photo-grid${loaded ? " loaded" : ""}${selecting ? " selecting" : ""}`} style={style}>
         {rows}
       </main>
       <Scrubber rows={layout.rows} grid={el} onScrub={setScrubbing} />
